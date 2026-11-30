@@ -43,11 +43,24 @@ spec:
               port: 8080
             initialDelaySeconds: 30
             periodSeconds: 15
+          env:
+            - name: DEMO_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: DEMO_API_KEY
+                  name: kubeops-secret
+            - name: SPRING_APPLICATION_NAME
+              valueFrom:
+                configMapKeyRef:
+                  key: SPRING_APPLICATION_NAME
+                  name: kubeops-config
           envFrom:
             - configMapRef:
                 name: kubeops-config
             - secretRef:
                 name: kubeops-secret
+            - configMapRef:
+                name: kubeops-env-config
           resources:
             requests:
               cpu: "100m"

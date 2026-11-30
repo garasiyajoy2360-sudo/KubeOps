@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubeops-env-config
+  namespace: demo
+data:
+  SPRING_PROFILES_ACTIVE: "dev"
+  LOGGING_LEVEL_ROOT: "DEBUG"
+  APP_ENVIRONMENT: "development"
+  APP_FEATURE_MONITORING: "true"
