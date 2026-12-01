@@ -1,0 +1,89 @@
+name: KubeOps CD Pipeline
+
+on:
+  workflow_run:
+    workflows: ["KubeOps CI Pipeline"]
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+
+  deploy:
+
+    if: github.event.workflow_run.conclusion == 'success'
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Setup Kind Cluster
+        uses: helm/kind-action@v1.12.0
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Create Kubernetes Namespace
+        run: |
+          kubectl create namespace demo
+
+      - name: Create Kubernetes Secret
+        run: |
+          kubectl create secret generic kubeops-secret \
+            --namespace demo \
+            --from-literal=DEMO_API_KEY="${{ secrets.DEMO_API_KEY }}"
+
+      - name: Apply ConfigMaps
+        run: |
+          kubectl apply -f k8s/day-06/configmap.yaml
+          kubectl apply -f k8s/day-08/configmap-dev.yaml
+
+      - name: Apply Kubernetes Deployment
+        run: |
+          kubectl apply -f k8s/day-05/deployment.yaml
+          kubectl apply -f k8s/day-05/service.yaml
+
+      - name: Deploy Docker Image
+        run: |
+          kubectl set image deployment/kubeops-api \
+            kubeops-api=${{ secrets.DOCKERHUB_USERNAME }}/kubeops-api:${{ github.event.workflow_run.head_sha }} \
+            -n demo
+
+      - name: Verify Deployment
+        run: |
+          kubectl rollout status deployment/kubeops-api \
+            -n demo \
+            --timeout=180s
+
+      - name: Check Kubernetes Resources
+        run: |
+          kubectl get deployments -n demo
+          kubectl get pods -n demo
+          kubectl get services -n demo
+
+      - name: Application Health Check
+        run: |
+          kubectl port-forward service/kubeops-api-service 8080:80 -n demo &
+          
+          for i in {1..30}; do
+            if curl -fsS http://localhost:8080/actuator/health; then
+              echo "Application health check successful"
+              exit 0
+            fi
+            sleep 5
+          done
+
+          echo "Application health check failed"
+          exit 1
