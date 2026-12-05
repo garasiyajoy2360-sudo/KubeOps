@@ -1,0 +1,15 @@
+replicaCount: 2
+
+image:
+  repository: joy2360/kubeops-api
+  pullPolicy: Always
+  tag: latest
+
+service:
+  type: ClusterIP
+  port: 8080
+
+environment: development
+
+autoscaling:
+  enabled: false
