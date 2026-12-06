@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+
+metadata:
+  name: kubeops-monitor
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+
+spec:
+  namespaceSelector:
+    matchNames:
+      - demo
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/managed-by: Helm
+
+  endpoints:
+    - port: http
+      path: /actuator/prometheus
+      interval: 15s
