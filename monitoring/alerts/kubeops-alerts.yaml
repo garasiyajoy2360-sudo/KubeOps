@@ -1,0 +1,86 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+
+metadata:
+  name: kubeops-alert-rules
+  namespace: monitoring
+
+  labels:
+    release: kube-prometheus-stack
+
+spec:
+  groups:
+
+    # Application Availability Alerts
+    - name: kubeops-application-alerts
+
+      rules:
+
+        - alert: KubeOpsApplicationDown
+
+          expr: up{namespace="demo"} == 0
+
+          for: 1m
+
+          labels:
+            severity: critical
+
+          annotations:
+            summary: "KubeOps application is down"
+
+            description: "Prometheus cannot scrape a target in the demo namespace."
+
+
+    # Kubernetes Pod Alerts
+    - name: kubeops-pod-alerts
+
+      rules:
+
+        - alert: KubeOpsPodRestarting
+
+          expr: increase(kube_pod_container_status_restarts_total{namespace="demo"}[5m]) > 2
+
+          for: 1m
+
+          labels:
+            severity: warning
+
+          annotations:
+            summary: "KubeOps pod restarting frequently"
+
+            description: "A container in the demo namespace restarted more than twice in five minutes."
+
+
+        - alert: KubeOpsPodNotReady
+
+          expr: kube_pod_status_ready{namespace="demo",condition="true"} == 0
+
+          for: 2m
+
+          labels:
+            severity: warning
+
+          annotations:
+            summary: "KubeOps pod is not ready"
+
+            description: "A pod in the demo namespace is not ready."
+
+
+    # Kubernetes Deployment Alerts
+    - name: kubeops-deployment-alerts
+
+      rules:
+
+        - alert: KubeOpsDeploymentReplicasUnavailable
+
+          expr: kube_deployment_status_replicas_unavailable{namespace="demo",deployment="kubeops-api"} > 0
+
+          for: 2m
+
+          labels:
+            severity: critical
+
+          annotations:
+            summary: "KubeOps deployment replicas unavailable"
+
+            description: "One or more KubeOps API replicas are unavailable."
