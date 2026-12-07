@@ -1,0 +1,62 @@
+{{- if and .Values.rbac.enabled .Values.rbac.opsReader.create }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+
+metadata:
+  name: kubeops-ops-reader
+  namespace: {{ .Release.Namespace }}
+
+  labels:
+    app.kubernetes.io/name: kubeops
+    app.kubernetes.io/component: ops-reader
+
+rules:
+
+  # Read Pods
+  - apiGroups: [""]
+    resources:
+      - pods
+      - pods/log
+    verbs:
+      - get
+      - list
+      - watch
+
+  # Read Services
+  - apiGroups: [""]
+    resources:
+      - services
+      - endpoints
+    verbs:
+      - get
+      - list
+      - watch
+
+  # Read ConfigMaps (not Secrets)
+  - apiGroups: [""]
+    resources:
+      - configmaps
+    verbs:
+      - get
+      - list
+      - watch
+
+  # Read Deployments and ReplicaSets
+  - apiGroups: ["apps"]
+    resources:
+      - deployments
+      - replicasets
+    verbs:
+      - get
+      - list
+      - watch
+
+  # Read Events
+  - apiGroups: [""]
+    resources:
+      - events
+    verbs:
+      - get
+      - list
+      - watch
+{{- end }}

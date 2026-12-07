@@ -72,3 +72,33 @@ Dashboard configuration is maintained in:
 
 monitoring/dashboards/
 
+## Kubernetes RBAC and Security
+
+Implemented Kubernetes RBAC using Helm.
+
+### Features
+
+- Dedicated operational ServiceAccount.
+- Namespace-scoped Role and RoleBinding.
+- Read-only access to Pods, Services, Deployments,
+  ReplicaSets, ConfigMaps and Events.
+- Restricted access to Kubernetes Secrets.
+- Disabled unnecessary application ServiceAccount
+  token mounting.
+- Least-privilege access management.
+
+### RBAC Validation
+
+Validated permissions using:
+
+kubectl auth can-i
+
+Verified:
+- Pod listing: Allowed
+- Deployment reading: Allowed
+- Service reading: Allowed
+- Secret access: Denied
+- Pod deletion: Denied
+- Deployment updates: Denied
+- Access outside demo namespace: Denied
+

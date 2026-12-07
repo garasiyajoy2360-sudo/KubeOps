@@ -21,7 +21,7 @@ environment: development
 
 serviceAccount:
   create: true
-  automount: true
+  automount: false
   annotations: {}
   name: ""
 
@@ -50,3 +50,12 @@ httpRoute:
   parentRefs: []
   hostnames: []
   rules: []
+
+# Kubernetes RBAC Configuration
+
+rbac:
+  enabled: true
+
+  opsReader:
+    create: true
+    name: kubeops-ops-reader
