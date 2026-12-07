@@ -3,7 +3,7 @@ replicaCount: 2
 image:
   repository: joy2360/kubeops-api
   pullPolicy: Always
-  tag: latest
+  tag: v3
 
 service:
   type: ClusterIP

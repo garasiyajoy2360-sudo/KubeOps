@@ -59,3 +59,29 @@ rbac:
   opsReader:
     create: true
     name: kubeops-ops-reader
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+
+  readOnlyRootFilesystem: true
+
+  capabilities:
+    drop:
+      - ALL
+extraVolumes:
+  - name: tmp
+    emptyDir:
+      sizeLimit: 100Mi
+
+extraVolumeMounts:
+  - name: tmp
+    mountPath: /tmp
