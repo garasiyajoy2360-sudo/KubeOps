@@ -41,3 +41,34 @@ KubeOps/
 ├── docs/
 └── README.md
 
+## Monitoring and Alerting
+
+KubeOps implements application monitoring using
+Prometheus and Grafana.
+
+### Monitoring Components
+
+- Prometheus for metrics collection.
+- Grafana for metrics visualization.
+- Spring Boot Actuator for application metrics.
+- ServiceMonitor for Prometheus service discovery.
+- PrometheusRule for Kubernetes alerting.
+
+### Alerting
+
+Implemented alerts:
+
+1. Application availability monitoring.
+2. Pod restart monitoring.
+3. Pod readiness monitoring.
+4. Deployment replica availability monitoring.
+
+### Grafana
+
+Grafana dashboards provide visibility into
+application and Kubernetes metrics.
+
+Dashboard configuration is maintained in:
+
+monitoring/dashboards/
+
