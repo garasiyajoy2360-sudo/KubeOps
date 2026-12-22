@@ -29,6 +29,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Debug repository structure
+        run: |
+          echo "Current directory:"
+          pwd
+
+          echo "Latest commit:"
+          git rev-parse HEAD
+
+          echo "Root directory contents:"
+          ls -la
+
+          echo "Terraform directory:"
+          ls -la terraform || true
+
+          echo "Day 27 directory:"
+          ls -la terraform/day27 || true
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
